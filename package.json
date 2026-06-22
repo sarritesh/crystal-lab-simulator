@@ -1,0 +1,19 @@
+{
+  "name": "crystal-lab-simulator",
+  "version": "1.0.0",
+  "description": "Virtual 4M Crystal Growing Kit with synced voice guide",
+  "scripts": {
+    "icons": "python generate_icons.py",
+    "serve": "npx --yes serve . -p 3000",
+    "cap:init": "npx cap init \"Crystal Lab\" com.crystallab.simulator --web-dir .",
+    "cap:add-android": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android",
+    "android:setup": "npm run icons && npm install @capacitor/core @capacitor/cli @capacitor/android && npx cap add android && npx cap sync android"
+  },
+  "capacitor": {
+    "android": {
+      "allowMixedContent": true
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "appId": "com.crystallab.simulator",
+  "appName": "Crystal Lab",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {}
+}

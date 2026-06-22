@@ -1,0 +1,10 @@
+node_modules/
+android/
+ios/
+.capacitor/
+dist/
+www/
+.DS_Store
+Thumbs.db
+*.apk
+*.aab

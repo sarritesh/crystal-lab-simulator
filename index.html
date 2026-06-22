@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#6ee7f7">
+  <meta name="description" content="Virtual 4M Crystal Growing Kit — grow 7 crystals with synced voice guide">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Crystal Lab">
+  <title>Crystal Lab Simulator — Fix the 4M Kit Experience</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-512.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">◇</div>
+        <div>
+          <h1>Crystal Lab Simulator</h1>
+          <p class="subtitle">Virtual 4M Kit — grow perfect crystals in minutes, not days</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="voice-controls">
+          <button class="voice-btn" id="voice-toggle" title="Toggle voice guide" aria-pressed="true">
+            <span class="voice-icon speaking-icon" id="voice-icon">🔊</span>
+            <span>Voice Guide</span>
+          </button>
+          <button class="voice-btn secondary" id="voice-replay" title="Replay narration">↻ Replay</button>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="collection-count">0</span>
+          <span class="stat-label">/ 7 Collected</span>
+        </div>
+      </div>
+    </header>
+
+    <aside class="complaints-panel">
+      <h2>Problems We Solve</h2>
+      <p class="panel-intro">Based on 20,000+ Amazon reviews of the 4M Crystal Growing Kit</p>
+      <ul class="complaint-list">
+        <li class="complaint solved" data-tip="Time-lapse grows crystals in seconds">
+          <span class="icon">⏳</span>
+          <div>
+            <strong>"Takes a whole week!"</strong>
+            <span>7-day wait kills excitement</span>
+          </div>
+        </li>
+        <li class="complaint solved" data-tip="Success coach shows exactly what went wrong">
+          <span class="icon">❌</span>
+          <div>
+            <strong>"Sometimes nothing grows"</strong>
+            <span>Inconsistent results frustrate kids</span>
+          </div>
+        </li>
+        <li class="complaint solved" data-tip="Touch during growth = cracked crystal">
+          <span class="icon">👆</span>
+          <div>
+            <strong>"Don't touch for days"</strong>
+            <span>One bump ruins everything</span>
+          </div>
+        </li>
+        <li class="complaint solved" data-tip="Temperature & water purity sliders teach the science">
+          <span class="icon">🌡️</span>
+          <div>
+            <strong>"Need boiling water"</strong>
+            <span>Hot water + adult help required</span>
+          </div>
+        </li>
+        <li class="complaint solved" data-tip="Geode mode shows brittleness warning">
+          <span class="icon">💔</span>
+          <div>
+            <strong>"Crystals are fragile"</strong>
+            <span>Geodes shatter when handled</span>
+          </div>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="workspace">
+      <section class="experiment-picker" id="picker-section">
+        <h2>Choose Experiment <span class="badge">7 total</span></h2>
+        <div class="experiment-grid" id="experiment-grid"></div>
+      </section>
+
+      <section class="lab-bench hidden" id="setup-section">
+        <div class="bench-left">
+          <h2>Prepare Solution</h2>
+          <p class="hint">Match real kit steps — but see results instantly</p>
+
+          <div class="control-group">
+            <label>
+              Water Temperature
+              <span class="value" id="temp-display">85°C</span>
+            </label>
+            <input type="range" id="temperature" min="40" max="100" value="85">
+            <div class="range-labels"><span>Too cold</span><span>Ideal ~85°C</span><span>Too hot</span></div>
+          </div>
+
+          <div class="control-group">
+            <label>Water Type</label>
+            <div class="toggle-group">
+              <button class="toggle-btn active" data-water="distilled">Distilled ✓</button>
+              <button class="toggle-btn" data-water="tap">Tap Water</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Seed Crystal Size</label>
+            <div class="toggle-group">
+              <button class="toggle-btn" data-seed="granule">Granules (hard to measure)</button>
+              <button class="toggle-btn active" data-seed="large">One Large Seed ✓</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="dust-cover" checked>
+              <span>Dust cover on container</span>
+            </label>
+          </div>
+
+          <div class="readiness-meter">
+            <div class="meter-label">Growth Success Chance</div>
+            <div class="meter-bar"><div class="meter-fill" id="success-meter"></div></div>
+            <div class="meter-text" id="success-text">Excellent conditions!</div>
+          </div>
+
+          <button class="btn-primary" id="start-growth">Start Growing →</button>
+        </div>
+
+        <div class="bench-right">
+          <div class="beaker-preview">
+            <canvas id="beaker-canvas" width="280" height="360"></canvas>
+            <div class="beaker-label" id="beaker-label">Select an experiment</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="growth-chamber hidden" id="growth-section">
+        <div class="growth-header">
+          <div>
+            <h2 id="growth-title">Growing Crystal...</h2>
+            <p class="day-counter">Day <span id="day-num">1</span> of 7</p>
+            <p class="growth-phase" id="growth-phase">Syncing with voice guide…</p>
+          </div>
+          <div class="speed-controls">
+            <span>Time-lapse:</span>
+            <button class="speed-btn active" data-speed="1">1×</button>
+            <button class="speed-btn" data-speed="5">5×</button>
+            <button class="speed-btn" data-speed="20">20×</button>
+          </div>
+        </div>
+
+        <div class="warning-banner" id="dont-touch-banner">
+          ⚠️ DO NOT TOUCH — Real kit crystals crack if disturbed. Clicking here will damage yours!
+        </div>
+
+        <div class="crystal-stage" id="crystal-stage">
+          <canvas id="crystal-canvas" width="500" height="400"></canvas>
+          <div class="touch-flash hidden" id="touch-flash">CRACK!</div>
+        </div>
+
+        <div class="growth-stats">
+          <div class="g-stat">
+            <span class="g-label">Size</span>
+            <span class="g-value" id="size-stat">0%</span>
+          </div>
+          <div class="g-stat">
+            <span class="g-label">Quality</span>
+            <span class="g-value" id="quality-stat">—</span>
+          </div>
+          <div class="g-stat">
+            <span class="g-label">Integrity</span>
+            <span class="g-value" id="integrity-stat">100%</span>
+          </div>
+        </div>
+
+        <div class="coach-panel" id="coach-panel">
+          <span class="coach-icon">🔬</span>
+          <p id="coach-message">Conditions look great. Keep the container still!</p>
+        </div>
+      </section>
+
+      <section class="results hidden" id="results-section">
+        <div class="result-card">
+          <canvas id="result-canvas" width="300" height="300"></canvas>
+          <div class="result-info">
+            <h2 id="result-title">Crystal Complete!</h2>
+            <div class="star-rating" id="star-rating"></div>
+            <p id="result-description"></p>
+            <ul class="result-tips" id="result-tips"></ul>
+            <div class="result-actions">
+              <button class="btn-primary" id="add-to-case">Add to Display Case</button>
+              <button class="btn-secondary" id="try-again">Try Again</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="display-case">
+      <h2>Display Case</h2>
+      <p class="panel-intro">Admire your collection — just like the real kit</p>
+      <div class="case-grid" id="case-grid">
+        <div class="case-slot empty">?</div>
+        <div class="case-slot empty">?</div>
+        <div class="case-slot empty">?</div>
+        <div class="case-slot empty">?</div>
+        <div class="case-slot empty">?</div>
+        <div class="case-slot empty">?</div>
+        <div class="case-slot empty">?</div>
+      </div>
+      <div class="case-complete hidden" id="case-complete">
+        🏆 Full collection! You're a crystal scientist!
+      </div>
+    </aside>
+  </div>
+
+  <div class="install-banner hidden" id="install-banner">
+    <div class="install-text">
+      <strong>Install Crystal Lab</strong>
+      <span>Add to your home screen — works offline</span>
+    </div>
+    <button class="btn-primary install-btn" id="install-btn">Install App</button>
+    <button class="install-dismiss" id="install-dismiss" aria-label="Dismiss">✕</button>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <div class="narrator-bar" id="narrator-bar">
+    <div class="narrator-avatar" id="narrator-avatar">
+      <div class="avatar-ring"></div>
+      <span>🎙️</span>
+    </div>
+    <div class="narrator-content">
+      <div class="narrator-label">
+        <span id="narrator-status">Lab Guide</span>
+        <div class="sound-waves hidden" id="sound-waves">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <p class="narrator-caption" id="narrator-caption">Select an experiment to hear growing conditions and tips.</p>
+    </div>
+    <button class="narrator-skip" id="narrator-skip" title="Skip narration">Skip</button>
+  </div>
+
+  <script src="narrator.js"></script>
+  <script src="app.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>
