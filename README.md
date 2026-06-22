@@ -35,12 +35,22 @@ git remote add origin https://github.com/YOUR_USERNAME/crystal-lab-simulator.git
 git push -u origin main
 ```
 
-### 2. Enable GitHub Pages
+### 2. Enable GitHub Pages (required — do this BEFORE the workflow can succeed)
 
-1. Go to your repo on GitHub → **Settings** → **Pages**
-2. Under **Build and deployment**, set **Source** to **GitHub Actions**
-3. The included workflow (`.github/workflows/deploy-pages.yml`) deploys automatically on every push to `main`
-4. Wait ~1 minute, then visit `https://YOUR_USERNAME.github.io/crystal-lab-simulator/`
+1. Open **https://github.com/sarritesh/crystal-lab-simulator/settings/pages**
+2. Under **Build and deployment** → **Source**, click the dropdown (it may say "Deploy from a branch")
+3. Select **GitHub Actions** (not "Deploy from a branch")
+4. If asked to approve/create a `github-pages` environment, click **Approve** or **Configure**
+
+> **If you skip this step**, the workflow fails with:
+> `Get Pages site failed` / `Not Found`
+
+### 3. Re-run the workflow
+
+1. Go to **Actions** tab → click the failed **Deploy to GitHub Pages** run
+2. Click **Re-run all jobs** (top right)
+3. Wait until you see a green checkmark (~1 minute)
+4. Visit **https://sarritesh.github.io/crystal-lab-simulator/**
 
 ### 3. Share the link
 
